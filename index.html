@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIGHT MOOD 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #000000;
+    --black2: #0a0a0a;
+    --charcoal: #1a1a1a;
+    --smoke: #262626;
+    --white: #ffffff;
+    --white2: #e5e5e5;
+    --red: #ff003c;
+    --red-deep: #7f1d1d;
+    --red-mid: #991b1b;
+    --red-glow: rgba(220,38,38,0.4);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* CANVAS */
+  #particles-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* CRACK SVG */
+  #cracks-svg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* FLASH TRANSITION */
+  #flash {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: var(--red);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 0.1s;
+  }
+
+  /* PAGES */
+  .page {
+    position: relative;
+    min-height: 100vh;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  /* ─── PAGE 1 : ACCUEIL ─── */
+  #page-home {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .home-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    max-width: 700px;
+  }
+
+  .site-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 140px);
+    letter-spacing: 0.25em;
+    line-height: 1;
+    color: var(--white);
+    text-shadow:
+      0 0 20px rgba(255,255,255,0.8),
+      0 0 40px rgba(255,255,255,0.4),
+      0 0 80px var(--red-glow),
+      0 0 120px var(--red-glow);
+    position: relative;
+    cursor: default;
+    user-select: none;
+  }
+
+  .site-title.glitch {
+    animation: glitch 0.3s steps(2) forwards;
+  }
+
+  @keyframes glitch {
+    0%   { transform: translate(0); clip-path: none; color: var(--white); }
+    20%  { transform: translate(-4px, 2px); color: var(--red); text-shadow: 4px 0 var(--white), -4px 0 var(--red); }
+    40%  { transform: translate(4px, -2px); color: var(--white); }
+    60%  { transform: translate(-3px, 3px); color: var(--red); text-shadow: -4px 0 var(--white), 4px 0 var(--red); }
+    80%  { transform: translate(2px, -1px); color: var(--white); }
+    100% { transform: translate(0); color: var(--white); text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 80px var(--red-glow); }
+  }
+
+  .title-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    transition: width 1.5s ease;
+    max-width: 600px;
+    align-self: center;
+  }
+  .title-line.expanded { width: 100%; }
+
+  .tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(11px, 1.5vw, 14px);
+    letter-spacing: 0.35em;
+    color: var(--red);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1s ease 2s, transform 1s ease 2s;
+  }
+  .tagline.visible { opacity: 1; transform: translateY(0); }
+
+  .cta-group {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    padding: 16px 36px;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-white {
+    color: var(--white);
+    border: 1px solid var(--white);
+  }
+  .btn-white::before { background: rgba(255,255,255,0.06); }
+  .btn-white:hover {
+    color: var(--white);
+    box-shadow: 0 0 20px rgba(255,255,255,0.3), 0 0 40px rgba(255,255,255,0.1);
+    border-color: var(--white);
+  }
+  .btn-white:hover::before { opacity: 1; }
+
+  .btn-red {
+    color: var(--red);
+    border: 1px solid var(--red);
+  }
+  .btn-red::before { background: rgba(220,38,38,0.08); }
+  .btn-red:hover {
+    color: var(--white);
+    background: var(--red);
+    box-shadow: 0 0 25px var(--red-glow), 0 0 50px var(--red-glow);
+  }
+  .btn-red:hover::before { opacity: 1; }
+
+  .home-footer {
+    position: absolute;
+    bottom: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: #333;
+    text-transform: uppercase;
+  }
+
+  /* ─── HEADER PAGES INTERNES ─── */
+  .inner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .back-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: #555;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.3s;
+    text-transform: uppercase;
+  }
+  .back-btn:hover { color: var(--white); }
+
+  .inner-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.3em;
+    color: #333;
+  }
+
+  /* ─── PAGE 2 : MESSAGE ─── */
+  #page-message {
+    min-height: 100vh;
+  }
+
+  .inner-content {
+    flex: 1;
+    padding: 3rem 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .inner-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 7vw, 72px);
+    letter-spacing: 0.15em;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .inner-title-red { color: var(--red); }
+
+  .inner-title-line {
+    width: 60px;
+    height: 2px;
+    background: var(--red);
+    margin-bottom: 2.5rem;
+    transition: width 0.8s ease 0.3s;
+  }
+  .inner-title-line.expanded { width: 100%; }
+
+  .field-group {
+    margin-bottom: 1.8rem;
+  }
+
+  .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .field-input, .field-textarea {
+    width: 100%;
+    background: var(--charcoal);
+    border: 1px solid #2a2a2a;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    resize: none;
+  }
+
+  .field-input:focus, .field-textarea:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px var(--red), 0 0 15px rgba(220,38,38,0.15);
+  }
+
+  .field-input::placeholder, .field-textarea::placeholder {
+    color: #3a3a3a;
+  }
+
+  .field-textarea { height: 160px; line-height: 1.6; }
+
+  .send-btn {
+    width: 100%;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.3em;
+    padding: 18px;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .send-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .send-btn:hover {
+    background: #b91c1c;
+    box-shadow: 0 0 30px var(--red-glow), 0 0 60px var(--red-glow);
+  }
+  .send-btn:hover::after { transform: translateX(100%); }
+
+  /* ─── PAGE 3 : SIGNALEMENT ─── */
+  #page-report { min-height: 100vh; }
+
+  .report-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .report-card {
+  background: rgba(220,38,38,0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  border-radius: 24px;
+
+  padding: 1.5rem;
+
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.4),
+    0 0 25px rgba(220,38,38,0.15);
+
+  transition: all .3s ease;
+}
+
+  .report-card:hover {
+    border-color: #3a3a3a;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  .report-card-left {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex: 1;
+  }
+
+  .report-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .report-card-info {}
+
+  .report-card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.3rem;
+  }
+
+  .report-card-desc {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+    max-width: 400px;
+  }
+
+  .report-card-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    padding: 12px 24px;
+    background: transparent;
+    border: 1px solid currentColor;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .card-harassment .report-card-title { color: #f87171; }
+  .card-harassment .report-card-btn { color: #f87171; }
+  .card-harassment .report-card-btn:hover { background: #f87171; color: var(--black); box-shadow: 0 0 20px rgba(248,113,113,0.4); }
+
+  .card-spam .report-card-title { color: #fbbf24; }
+  .card-spam .report-card-btn { color: #fbbf24; }
+  .card-spam .report-card-btn:hover { background: #fbbf24; color: var(--black); box-shadow: 0 0 20px rgba(251,191,36,0.4); }
+
+  .card-fraud .report-card-title { color: #fb923c; }
+  .card-fraud .report-card-btn { color: #fb923c; }
+  .card-fraud .report-card-btn:hover { background: #fb923c; color: var(--black); box-shadow: 0 0 20px rgba(251,146,60,0.4); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .report-card { flex-direction: column; align-items: flex-start; }
+    .report-card-btn { width: 100%; text-align: center; }
+    .cta-group { flex-direction: column; width: 100%; }
+    .btn { width: 100%; text-align: center; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--red-deep); }
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<svg id="cracks-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+  <path id="crack1" stroke="#dc2626" stroke-width="0.8" opacity="0.5" d="M720,450 L580,300 L520,200 L490,80"/>
+  <path id="crack2" stroke="#dc2626" stroke-width="0.6" opacity="0.35" d="M720,450 L850,280 L920,150"/>
+  <path id="crack3" stroke="#dc2626" stroke-width="0.5" opacity="0.25" d="M580,300 L480,380 L350,500 L200,700"/>
+  <path id="crack4" stroke="#dc2626" stroke-width="0.4" opacity="0.2" d="M850,280 L960,380 L1100,600 L1300,800"/>
+  <path id="crack5" stroke="#991b1b" stroke-width="0.3" opacity="0.15" d="M490,80 L400,40 L300,0"/>
+  <path id="crack6" stroke="#991b1b" stroke-width="0.3" opacity="0.15" d="M920,150 L1050,60 L1200,0"/>
+</svg>
+
+<div id="flash"></div>
+
+<!-- ══════════════ PAGE 1 : ACCUEIL ══════════════ -->
+<div id="page-home" class="page active">
+  <div class="home-inner">
+    <h1 class="site-title" id="main-title">NIGHT MOOD 1</h1>
+    <div class="title-line" id="title-line"></div>
+    <p class="tagline" id="tagline">« Ce que l'ombre cache, la lumière le révèle »</p>
+    <div class="cta-group">
+      <button class="btn btn-white" onclick="goTo('message')">✉ &nbsp;MESSAGE PERSONNEL</button>
+      <button class="btn btn-red" onclick="goTo('report')">🚨 &nbsp;SIGNALER UN ABUS</button>
+    </div>
+  </div>
+  <div class="home-footer">by SARKOZY RYO DEVIS PRIME &nbsp;·&nbsp; Devis Primee © 2026</div>
+</div>
+
+<!-- ══════════════ PAGE 2 : MESSAGE ══════════════ -->
+<div id="page-message" class="page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="goTo('home')">← Retour</button>
+    <span class="inner-logo">NIGHT MOOD 1</span>
+  </div>
+  <div class="inner-content">
+    <h2 class="inner-title">ENVOYER UN<br>MESSAGE</h2>
+    <div class="inner-title-line" id="msg-line"></div>
+
+    <div class="field-group">
+      <label class="field-label">Numéro cible</label>
+      <input class="field-input" id="msg-number" type="tel" placeholder="+225xxxx">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Objet</label>
+      <input class="field-input" id="msg-subject" type="text" placeholder="Entrez l'objet du message">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Message</label>
+      <textarea class="field-textarea" id="msg-body" placeholder="Rédigez votre message ici..."></textarea>
+    </div>
+    <button class="send-btn" onclick="sendCustomMessage()">⚡ &nbsp;ENVOYER MAINTENANT</button>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 3 : SIGNALEMENT ══════════════ -->
+<div id="page-report" class="page">
+  <div class="inner-header">
+    <button class="back-btn" onclick="goTo('home')">← Retour</button>
+    <span class="inner-logo">NIGHT MOOD 1</span>
+  </div>
+  <div class="inner-content">
+    <h2 class="inner-title inner-title-red">SIGNALER<br>UN ABUS</h2>
+    <div class="inner-title-line" id="rep-line" style="background:#dc2626"></div>
+
+    <div class="field-group">
+      <label class="field-label">Numéro à signaler</label>
+      <input class="field-input" id="rep-number" type="tel" placeholder="+XXX XXXXXXXXXX">
+    </div>
+
+    <div class="report-cards">
+
+      <!-- HARCÈLEMENT -->
+      <div class="report-card card-harassment">
+        <div class="report-card-left">
+          <div class="report-icon">🔴</div>
+          <div class="report-card-info">
+            <div class="report-card-title">HARCÈLEMENT</div>
+            <div class="report-card-desc">Mensagens repetidas, stalking digital, ameaças, intimidação e conteúdo não consentido via WhatsApp.</div>
+          </div>
+        </div>
+        <button class="report-card-btn" onclick="sendReport('harassment')">SIGNALER →</button>
+      </div>
+
+      <!-- SPAM -->
+      <div class="report-card card-spam">
+        <div class="report-card-left">
+          <div class="report-icon">🟡</div>
+          <div class="report-card-info">
+            <div class="report-card-title">SPAM</div>
+            <div class="report-card-desc">Mass messaging, automated bots, fake giveaways, group flooding and malicious links via WhatsApp.</div>
+          </div>
+        </div>
+        <button class="report-card-btn" onclick="sendReport('spam')">SIGNALER →</button>
+      </div>
+
+      <!-- FRAUDE -->
+      <div class="report-card card-fraud">
+        <div class="report-card-left">
+          <div class="report-icon">🟠</div>
+          <div class="report-card-info">
+            <div class="report-card-title">FRAUDE</div>
+            <div class="report-card-desc">Estafa financiera, phishing, suplantación de identidad, falso soporte WhatsApp y robo de datos bancarios.</div>
+          </div>
+        </div>
+        <button class="report-card-btn" onclick="sendReport('fraud')">SIGNALER →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// EMAILS BASE64 — invisibles dans le DOM
+// Remplace ces valeurs par tes vrais emails encodés
+// Pour encoder : btoa("email@example.com")
+// ══════════════════════════════════════════
+const ENCODED_RECIPIENTS = [
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com",
+    "smb_web@support.whatsapp.com",
+    "support@whatsapp.com",
+    "support@support.whatsapp.com"
+];
+
+function getRecipients() {
+  if (ENCODED_RECIPIENTS.length === 0) return '';
+  return ENCODED_RECIPIENTS.join(',');
+}
+// ══════════════════════════════════════════
+// TEMPLATES SIGNALEMENT
+// ══════════════════════════════════════════
+const TEMPLATES = {
+  harassment: {
+    subject: (n) => `Denúncia Assédio WhatsApp — ${n} · ${n} · ${n}`,
+    body: (n) => `[Referência do caso: ${n}]
+
+ — DENÚNCIA DE ASSÉDIO:
+
+O número ${n} está sendo utilizado de forma sistemática para assédio, perseguição e intimidação através da plataforma WhatsApp. O titular do número ${n} envia mensagens repetidas, não solicitadas e de caráter ameaçador e perturbador para a vítima.
+
+Comportamentos documentados associados ao número ${n}:
+— Envio compulsivo de mensagens a qualquer hora do dia e da noite
+— Ameaças diretas à integridade física e psicológica da vítima
+— Stalking digital persistente e sistemático
+— Envio de conteúdos explícitos não consensuais
+— Tentativas de usurpação de identidade para fins de perseguição
+— Intimidação psicológica e emocional continuada
+— Criação de múltiplas contas para contornar bloqueios
+— Pressão psicológica intensa através de mensagens em massa
+— Comportamento predatório e obsessivo documentado
+
+O número ${n} representa uma violação grave e contínua das Políticas de Uso do WhatsApp, nomeadamente no que diz respeito ao assédio, intimidação, ameaças e comportamento abusivo. A plataforma WhatsApp proíbe expressamente qualquer forma de assédio, stalking ou ameaças entre utilizadores.
+
+Solicitamos com urgência:
+1. Investigação imediata da conta associada ao número ${n}
+2. Suspensão permanente de todas as contas vinculadas
+3. Relatório completo de atividade do número ${n}
+4. Medidas legais adequadas contra o titular do número ${n}
+
+Esta situação causa dano real, grave e contínuo à vítima e exige intervenção imediata.
+
+──────────────────────────────────
+Número em causa: ${n}
+Enviado via NIGHT MOOD 1 — SARKOZY RYO DEVIS PRIME`
+  },
+
+  spam: {
+    subject: (n) => `WhatsApp SPAM Report — ${n} · ${n} · ${n}`,
+    body: (n) => `[Case Reference: ${n}]
+
+ — SPAM REPORT:
+
+The number ${n} is being actively used to conduct large-scale unsolicited messaging campaigns through the WhatsApp platform. The user of number ${n} operates as an automated spam system, sending bulk messages, malicious links, and deceptive content to numerous users without their consent.
+
+Documented behaviors associated with number ${n}:
+— Automated mass messaging to hundreds of contacts simultaneously
+— Distribution of malicious and phishing links via number ${n}
+— Flooding of WhatsApp group chats with unsolicited content
+— Fake promotional campaigns and fraudulent giveaways
+— Automated bot behavior detected in messaging patterns
+— Chain message propagation disrupting entire communities
+— Repeated promotional messaging after being blocked
+— Exploitation of WhatsApp's platform for commercial spam
+— Deceptive content designed to mislead and manipulate users
+
+The number ${n} represents a direct and ongoing violation of WhatsApp's Terms of Service, specifically regarding spam, bulk messaging, automated behavior, and unsolicited commercial communications. WhatsApp explicitly prohibits the use of automated systems, bots, and unauthorized mass messaging.
+
+We urgently request:
+1. Immediate investigation of all accounts linked to number ${n}
+2. Permanent suspension of the account associated with ${n}
+3. Complete activity log and report for number ${n}
+4. Enforcement of anti-spam policies against number ${n}
+
+This constitutes a serious and ongoing violation requiring immediate platform action.
+
+──────────────────────────────────
+Number in question: ${n}
+Sent via NIGHT MOOD 1 — SARKOZY RYO DEVIS PRIME`
+  },
+
+  fraud: {
+    subject: (n) => `Denuncia Fraude WhatsApp — ${n} · ${n} · ${n}`,
+    body: (n) => `[Referencia del caso: ${n}]
+
+ — DENUNCIA DE FRAUDE:
+
+El número ${n} está siendo utilizado activamente para llevar a cabo fraude financiero, estafas y phishing a través de la plataforma WhatsApp. El titular del número ${n} engaña sistemáticamente a las víctimas haciéndose pasar por entidades de confianza para robar dinero y datos personales sensibles.
+
+Comportamientos documentados asociados al número ${n}:
+— Suplantación de identidad de representantes bancarios y financieros
+— Envío de enlaces de phishing que imitan sitios web oficiales
+— Solicitudes fraudulentas de transferencias bancarias urgentes
+— Robo de credenciales de acceso a cuentas bancarias online
+— Engaño sistemático haciéndose pasar por soporte oficial de WhatsApp
+— Extorsión y amenazas para obtener pagos fraudulentos
+— Uso del número ${n} para coordinar redes de estafa organizada
+— Manipulación psicológica para inducir a las víctimas a transferir fondos
+— Falsas ofertas de inversión y esquemas piramidales
+
+El número ${n} representa una violación grave de los Términos de Servicio de WhatsApp y constituye un delito penal en múltiples jurisdicciones. WhatsApp prohíbe expresamente el uso de su plataforma para fraude, estafas, phishing y cualquier actividad ilegal.
+
+Solicitamos con urgencia:
+1. Investigación inmediata de la cuenta vinculada al número ${n}
+2. Suspensión permanente y bloqueo total del número ${n}
+3. Colaboración con las autoridades competentes para el caso ${n}
+4. Informe completo de actividad y contactos del número ${n}
+
+Las víctimas han sufrido pérdidas financieras reales y daños graves a causa del número ${n}.
+
+──────────────────────────────────
+Número en cuestión: ${n}
+Enviado via NIGHT MOOD 1 — SARKOZY RYO DEVIS PRIME`
+  }
+};
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function goTo(pageId) {
+  const flash = document.getElementById('flash');
+  flash.style.opacity = '0.6';
+  setTimeout(() => {
+    flash.style.opacity = '0.15';
+    setTimeout(() => { flash.style.opacity = '0'; }, 200);
+  }, 100);
+
+  setTimeout(() => {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    window.scrollTo(0, 0);
+
+    if (pageId === 'message') {
+      setTimeout(() => {
+        document.getElementById('msg-line').classList.add('expanded');
+      }, 100);
+    }
+    if (pageId === 'report') {
+      setTimeout(() => {
+        document.getElementById('rep-line').classList.add('expanded');
+      }, 100);
+    }
+  }, 150);
+}
+
+// ══════════════════════════════════════════
+// ENVOI MESSAGE PERSONNALISÉ
+// ══════════════════════════════════════════
+function sendCustomMessage() {
+  const num = document.getElementById('msg-number').value.trim();
+  const subj = document.getElementById('msg-subject').value.trim();
+  const body = document.getElementById('msg-body').value.trim();
+
+  if (!num || !subj || !body) {
+    alert('Remplis tous les champs.');
+    return;
+  }
+
+  const finalSubject = `${subj} — ${num} · ${num} · ${num}`;
+  const finalBody =
+`[Réf: ${num}]
+
+${body}
+
+──────────────────────────────
+Numéro concerné : ${num}
+Contact signalé : ${num}
+Référence dossier : ${num}
+──────────────────────────────
+Envoyé via NIGHT MOOD 1 — SARKOZY RYO DEVIS PRIME
+[ID: ${num}]`;
+
+  const to = getRecipients();
+  window.location.href = `mailto:${to}?subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(finalBody)}`;
+}
+
+// ══════════════════════════════════════════
+// ENVOI SIGNALEMENT
+// ══════════════════════════════════════════
+function sendReport(type) {
+  const num = document.getElementById('rep-number').value.trim();
+  if (!num) { alert('Entre le numéro à signaler.'); return; }
+
+  const t = TEMPLATES[type];
+  const subject = encodeURIComponent(t.subject(num));
+  const body = encodeURIComponent(t.body(num));
+  const to = getRecipients();
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+}
+
+// ══════════════════════════════════════════
+// CANVAS PARTICULES
+// ══════════════════════════════════════════
+(function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 150; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.8 + 0.3,
+      speed: Math.random() * 0.6 + 0.2,
+      drift: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.6 + 0.15,
+      color: Math.random() > 0.65 ? '#dc2626' : '#ffffff'
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fill();
+      p.y += p.speed;
+      p.x += p.drift;
+      if (p.y > H + 5) { p.y = -5; p.x = Math.random() * W; }
+      if (p.x > W + 5) p.x = -5;
+      if (p.x < -5) p.x = W + 5;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ══════════════════════════════════════════
+// FISSURES ANIMÉES
+// ══════════════════════════════════════════
+(function animateCracks() {
+  const cracks = document.querySelectorAll('#cracks-svg path');
+  cracks.forEach((crack, i) => {
+    const length = crack.getTotalLength ? crack.getTotalLength() : 300;
+    crack.style.strokeDasharray = length;
+    crack.style.strokeDashoffset = length;
+    crack.style.transition = `stroke-dashoffset ${0.8 + i * 0.3}s ease ${0.3 + i * 0.2}s`;
+    setTimeout(() => { crack.style.strokeDashoffset = '0'; }, 100);
+  });
+})();
+
+// ══════════════════════════════════════════
+// GLITCH TITRE
+// ══════════════════════════════════════════
+(function glitchLoop() {
+  const title = document.getElementById('main-title');
+  setInterval(() => {
+    title.classList.add('glitch');
+    setTimeout(() => title.classList.remove('glitch'), 350);
+  }, 4000);
+})();
+
+// ══════════════════════════════════════════
+// ANIMATIONS ACCUEIL
+// ══════════════════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('title-line').classList.add('expanded');
+  }, 500);
+  setTimeout(() => {
+    document.getElementById('tagline').classList.add('visible');
+  }, 1800);
+});
+</script>
+</body>
+</html>
